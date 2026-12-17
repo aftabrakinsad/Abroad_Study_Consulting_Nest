@@ -37,10 +37,16 @@ import { StudentModule } from './student/student.module';
         };
       },
     }),
-    JwtModule.register({
+    JwtModule.registerAsync({
       global: true,
-      secret: process.env.JWT_SECRET || 'dev-only-secret',
-      signOptions: { expiresIn: '1d' },
+      useFactory: () => {
+        // Never fall back to a default: anyone who knows the secret can forge logins
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+          throw new Error('JWT_SECRET is not set. See .env.example.');
+        }
+        return { secret, signOptions: { expiresIn: '1d' } };
+      },
     }),
     MailModule,
     AdminModule,
